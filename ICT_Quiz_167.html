@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMU ICT Quiz</title>
+<style>
+  :root{
+    --navy:#0f2a4a;
+    --navy-2:#173f6b;
+    --red:#e0313f;
+    --red-dark:#b7222e;
+    --paper:#f6f4ef;
+    --ink:#16202b;
+    --muted:#5c6772;
+    --line:#d9d3c6;
+    --green:#1f8a5f;
+    --green-bg:#e5f4ec;
+    --red-bg:#fbe7e8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:28px 16px 60px;
+  }
+  .wrap{width:100%;max-width:640px;}
+
+  .topband{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .brand{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .brand .eyebrow{
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--red-dark);
+    font-weight:700;
+  }
+  .brand h1{
+    margin:0;
+    font-size:22px;
+    font-weight:800;
+    letter-spacing:-0.01em;
+    color:var(--navy);
+  }
+  .score-pill{
+    background:var(--navy);
+    color:#fff;
+    font-weight:700;
+    font-size:13px;
+    padding:8px 14px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+
+  .progress-track{
+    height:6px;
+    background:var(--line);
+    border-radius:99px;
+    overflow:hidden;
+    margin-bottom:22px;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg,var(--red),var(--red-dark));
+    width:0%;
+    transition:width .35s ease;
+  }
+
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:28px 26px 24px;
+    box-shadow:0 1px 2px rgba(15,42,74,.04), 0 12px 28px -18px rgba(15,42,74,.25);
+  }
+
+  .qnum{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.08em;
+    color:var(--muted);
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .qtext{
+    font-size:19px;
+    line-height:1.45;
+    font-weight:650;
+    color:var(--navy);
+    margin:0 0 22px;
+  }
+
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .opt{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    text-align:left;
+    width:100%;
+    border:1.5px solid var(--line);
+    background:#fdfcfa;
+    border-radius:12px;
+    padding:13px 14px;
+    font-size:15px;
+    line-height:1.4;
+    color:var(--ink);
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, transform .1s ease;
+    font-family:inherit;
+  }
+  .opt:hover:not(:disabled){
+    border-color:var(--navy-2);
+    background:#f2f6fa;
+  }
+  .opt:active:not(:disabled){transform:scale(0.995);}
+  .opt:disabled{cursor:default;}
+  .opt-letter{
+    flex:0 0 auto;
+    width:24px;
+    height:24px;
+    border-radius:7px;
+    background:var(--navy);
+    color:#fff;
+    font-size:12px;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .opt.correct{
+    border-color:var(--green);
+    background:var(--green-bg);
+  }
+  .opt.correct .opt-letter{background:var(--green);}
+  .opt.wrong{
+    border-color:var(--red);
+    background:var(--red-bg);
+  }
+  .opt.wrong .opt-letter{background:var(--red);}
+  .opt.dim{opacity:.55;}
+
+  .feedback{
+    margin-top:16px;
+    font-size:14px;
+    font-weight:700;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback.ok{color:var(--green);}
+  .feedback.bad{color:var(--red-dark);}
+
+  .nextbar{
+    margin-top:20px;
+    display:flex;
+    justify-content:flex-end;
+  }
+  .btn{
+    font-family:inherit;
+    border:none;
+    cursor:pointer;
+    font-weight:750;
+    font-size:14px;
+    border-radius:10px;
+    padding:12px 22px;
+    transition:transform .1s ease, opacity .15s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{
+    background:var(--navy);
+    color:#fff;
+  }
+  .btn-primary:hover{background:var(--navy-2);}
+  .btn-outline{
+    background:transparent;
+    color:var(--navy);
+    border:1.5px solid var(--navy);
+  }
+  .btn-ghost{
+    background:transparent;
+    color:var(--muted);
+    text-decoration:underline;
+    padding:8px 4px;
+  }
+
+  .hidden{display:none !important;}
+
+  /* Start screen */
+  .start-card{text-align:center;padding:40px 26px;}
+  .start-card .big{
+    font-size:44px;
+    font-weight:800;
+    color:var(--navy);
+    line-height:1;
+    margin-bottom:6px;
+  }
+  .start-card .sub{
+    color:var(--muted);
+    font-size:14px;
+    margin-bottom:26px;
+  }
+  .mode-row{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .mode-btn{
+    border:1.5px solid var(--line);
+    background:#fdfcfa;
+    border-radius:12px;
+    padding:10px 16px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    color:var(--navy);
+    font-family:inherit;
+  }
+  .mode-btn.active{
+    border-color:var(--navy);
+    background:var(--navy);
+    color:#fff;
+  }
+
+  /* Results */
+  .result-card{padding:34px 26px;}
+  .result-score{
+    text-align:center;
+    margin-bottom:22px;
+  }
+  .result-score .num{
+    font-size:52px;
+    font-weight:800;
+    color:var(--navy);
+  }
+  .result-score .of{
+    font-size:16px;
+    color:var(--muted);
+    font-weight:600;
+  }
+  .result-msg{
+    text-align:center;
+    font-size:14px;
+    color:var(--muted);
+    margin-bottom:24px;
+  }
+  .actions{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-bottom:8px;
+  }
+  .review{
+    margin-top:26px;
+    border-top:1px dashed var(--line);
+    padding-top:18px;
+  }
+  .review h3{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--red-dark);
+    margin:0 0 12px;
+  }
+  .review-item{
+    padding:12px 0;
+    border-bottom:1px solid var(--line);
+    font-size:14px;
+  }
+  .review-item:last-child{border-bottom:none;}
+  .review-item .rq{font-weight:700;color:var(--navy);margin-bottom:4px;}
+  .review-item .ra{color:var(--green);}
+  .review-item .ra span{font-weight:700;}
+  .review-item .rwrong{color:var(--red-dark);text-decoration:line-through;opacity:.7;}
+
+  footer.note{
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+    margin-top:18px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topband">
+    <div class="brand">
+      <div class="eyebrow">AMU • ICT Exam Prep</div>
+      <h1>Практика квиз</h1>
+    </div>
+    <div class="score-pill" id="scorePill">0 / 0</div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- START SCREEN -->
+  <div class="card start-card" id="startScreen">
+    <div class="big" id="totalCount">167</div>
+    <div class="sub">сұрақ дайын. Режимді таңда да бастай бер.</div>
+    <div class="mode-row">
+      <button class="mode-btn active" data-count="167">Барлығы (167)</button>
+      <button class="mode-btn" data-count="30">30 сұрақ</button>
+      <button class="mode-btn" data-count="50">50 сұрақ</button>
+    </div>
+    <button class="btn btn-primary" id="startBtn" style="padding:14px 34px;font-size:15px;">Бастау</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="card hidden" id="quizScreen">
+    <div class="qnum" id="qNum">СҰРАҚ 1 / 167</div>
+    <p class="qtext" id="qText">...</p>
+    <div class="options" id="optionsBox"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="nextbar">
+      <button class="btn btn-primary hidden" id="nextBtn">Келесі →</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="card result-card hidden" id="resultScreen">
+    <div class="result-score">
+      <div class="num"><span id="finalScore">0</span><span class="of" id="finalOf">/0</span></div>
+    </div>
+    <div class="result-msg" id="resultMsg"></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="retryAllBtn">Қайта бастау</button>
+      <button class="btn btn-outline hidden" id="retryWrongBtn">Тек қатесін қайталау</button>
+    </div>
+    <div class="review hidden" id="reviewBox">
+      <h3>Қате жауаптар</h3>
+      <div id="reviewList"></div>
+    </div>
+  </div>
+
+  <footer class="note">Дереккөз: 167 дайындық сұрағы, ALMATY MANAGEMENT UNIVERSITY — ICT</footer>
+</div>
+
+<script>
+const ALL_QA = [{"q": "Give a definition of computer?", "a": "An electronic device that manipulates data (information)"}, {"q": "What are the early years of using the word \"Information and Communication Technology\" by academic researchers?", "a": "1980s"}, {"q": "What is the representation of the Data?", "a": "Facts"}, {"q": "What is the exchange of information over long distances by electronic means, applying to voice, data and video transmissions?", "a": "Telecommunication"}, {"q": "What is the concept of millions of networks connecting our world?", "a": "Network of networks (Internet)"}, {"q": "What is the definition of a collection of related documents and other resources connected by hyperlinks and URLs?", "a": "World Wide Web (WWW)"}, {"q": "Give the designation of the prefix tele?", "a": "Far off, at a distance (Greek)"}, {"q": "What is the application of scientific knowledge for practical purposes, especially in industry?", "a": "Technology"}, {"q": "What is the focus of ICT as the exchange of information over significant distances by electronic means?", "a": "Telecommunication"}, {"q": "Give the designation of the Greek prefix tele in terms of considering the world as \"telecommunications\"?", "a": "Far off, at a distance"}, {"q": "Call 2 types of system software?", "a": "Operating System Software, Utility Software"}, {"q": "Operating systems are responsible for what?", "a": "Control and allocation of memory, input from external devices, and all hardware/software resources"}, {"q": "What is the name of the system software used to help, analyze, tune, optimize and maintain a computer?", "a": "Utility Software"}, {"q": "Which term can be classified depending on what it is intended for?", "a": "Software"}, {"q": "Give a definition of mobile operating system?", "a": "An operating system specifically designed to run on mobile devices"}, {"q": "Give a definition of operating system", "a": "System software that manages computer hardware and software resources"}, {"q": "What helps users solve a particular problem or complete a particular task? An example of this is a word processor.", "a": "Application Software"}, {"q": "Call an examples of utility programs?", "a": "Antivirus, disk cleanup, file compression, backup software"}, {"q": "What is the distinguishing ability between Utility Software and Operating System Software?", "a": "Utility software performs specific maintenance tasks; OS manages the whole system"}, {"q": "Which mobile operating system is supported on select Apple devices?", "a": "iOS"}, {"q": "Which mobile operating system related to Google free software is an open source stack that includes an operating system, middleware, and key applications?", "a": "Android"}, {"q": "Which concept refers to a set of electronic program instructions or data that a computer's processor reads to perform a task or operation?", "a": "Software"}, {"q": "What refers to the Utility Programs?", "a": "System software designed to help, analyze, tune, optimize and maintain a computer"}, {"q": "Who was the first to mention the documented architecture describing the Analytical Engine in the correspondence?", "a": "Charles Babbage and Ada Lovelace"}, {"q": "Who described that when assembling the Z1 computer in 1936, machine instructions can be stored in the same storage that is used for data (stored program concept)?", "a": "Konrad Zuse"}, {"q": "Whose paper, entitled \"The First Draft Report on EDVAC\", 1945, described the organization of logic gates?", "a": "John von Neumann"}, {"q": "Give a definition of personal computer?", "a": "A small, single-user computer based on a microprocessor"}, {"q": "Give a definition of workstation?", "a": "A powerful, single-user computer"}, {"q": "Give a meaning of the term - bit?", "a": "Binary digit"}, {"q": "In 1642, this computing device known as the \"Counting Machine\" was invented by whom?", "a": "Blaise Pascal"}, {"q": "What is the definition of a basic, complete and functional hardware and software installation with everything you need to ensure computing performance?", "a": "Computer system"}, {"q": "Give a definition of a set of rules and methods that describe the functionality, organization and implementation of computer systems?", "a": "Computer architecture"}, {"q": "This term refers to random access memory, which is a storage device consisting of silicon microcircuits. Call a name of this term?", "a": "RAM"}, {"q": "This term refers to the arithmetic logic unit that performs all arithmetic and logical operations. Call a name of this term?", "a": "ALU"}, {"q": "(Continuation) Call a name of this term — the unit that performs all arithmetic and logical operations?", "a": "ALU"}, {"q": "This term refers to the type of RAM and is one of the fastest, this is because it does not use the capacitive method. Call a name of this term?", "a": "SRAM"}, {"q": "What device of a personal computer is on plug-in boards on the motherboard or on the same chip as the CPU?", "a": "Cache memory"}, {"q": "Give a definition of hardware?", "a": "The physical components of a computer system"}, {"q": "What applies to input devices?", "a": "Keyboard, mouse, scanner, microphone"}, {"q": "This critical information size determines how much information you can store on the device?", "a": "Storage capacity"}, {"q": "What does HCI (Human Computer Interaction) study?", "a": "The interaction between people (users) and computers"}, {"q": "Give a definition of user interface?", "a": "The visual part of a computer application or operating system through which the user interacts"}, {"q": "Call a name of user interface form in which the user issues commands by selecting and clicking icons displayed on the screen?", "a": "Graphical User Interface (GUI)"}, {"q": "Call a name of character-oriented user interface type?", "a": "Command-Line Interface (CLI)"}, {"q": "What is the purpose of a graphical user interface (GUI)?", "a": "Making it possible for people to visually recognize what a button does"}, {"q": "Call a name of golden rule in HCI?", "a": "Know your user"}, {"q": "What three disciplines in HCI interact with each other?", "a": "Computer science, cognitive psychology, design"}, {"q": "Call a goal of development of HCI?", "a": "To improve usability and the interaction between users and computers"}, {"q": "Give a definition of database?", "a": "A collection of information organized so it can easily be accessed, managed and updated"}, {"q": "Call a name of three classical logical models corresponding to the structure of relationships in most databases?", "a": "Hierarchical, network, and relational"}, {"q": "Give a definition of distributed database?", "a": "A database in which portions are stored in multiple physical locations, processed across multiple nodes"}, {"q": "Give a definition of SQL?", "a": "A standardized programming language used for managing relational databases"}, {"q": "Give a definition of object-relational mapping (ORM)?", "a": "A mechanism to address, access and manipulate objects without considering how they relate to their data sources"}, {"q": "Give a definition of distributed database?", "a": "A database in which portions are stored in multiple physical locations, processed across multiple nodes"}, {"q": "Call a meaning of organizing a data according to the database model?", "a": "Database design"}, {"q": "Give a definition of normalization?", "a": "A systematic way of ensuring a database structure is free of insertion, update and deletion anomalies"}, {"q": "Designation for a set of discrete pieces of information, especially information that has been formatted for use in analysis or decision making?", "a": "Data"}, {"q": "Call a name of the process means the organization of data according to the database model?", "a": "Database design"}, {"q": "Give a notation for a large set of related data?", "a": "Database"}, {"q": "What is the concept of a computerized data storage system?", "a": "Database"}, {"q": "What is a flexible approach?", "a": "A schema-less / adaptable approach to organizing data (NoSQL)"}, {"q": "Give a definition of decision tree?", "a": "A graph that uses a branching method to illustrate every possible outcome of a decision"}, {"q": "Give a definition of data analytics?", "a": "The science of examining raw data to draw conclusions about that information"}, {"q": "What is prediction as one of the methods of data mining?", "a": "Foretelling future values based on existing data patterns"}, {"q": "What refers to Data mining methods?", "a": "Prediction, classification, clustering, association, sequence discovery"}, {"q": "Give a definition of clustering as one of the data mining methods?", "a": "Finding groups of entities with similar characteristics"}, {"q": "Give a definition of data analysis?", "a": "Examining data to discover useful information and support decisions"}, {"q": "Give a definition of big data?", "a": "Extremely large, complex data sets characterized by volume, velocity and variety"}, {"q": "Give a definition of Data Mining?", "a": "Exploring large data sets to find consistent patterns and systematic relationships between variables"}, {"q": "Give a definition of classification as one of the data mining methods?", "a": "Classifying objects into groups by identifying common features in advance"}, {"q": "Give a definition of sequence discovery as one of the Data mining methods?", "a": "Finding time-based associations between events"}, {"q": "Give a definition of devices?", "a": "Hardware components used for input, output, processing or storage"}, {"q": "Give a definition of computer network?", "a": "A group of interconnected computers that share data and resources"}, {"q": "What is the meaning of the definition - \"sufficiently powerful computers, since the need to provide high speed data transmission and query processing\"?", "a": "Servers"}, {"q": "What is the meaning of the definition - \"the physical medium in which information signals are transmitted to the data communication equipment\"?", "a": "Transmission media"}, {"q": "What type of network unites the resources of computers located over long distances?", "a": "Wide Area Network (WAN)"}, {"q": "Call a name of the type of networks that connect hundreds of millions of computers around the world, such as the Internet?", "a": "Wide Area Network (WAN)"}, {"q": "What is the definition that refers to technologies that support the infrastructure that moves data across a network?", "a": "Networking technology"}, {"q": "What is the meaning of confidentiality in network security?", "a": "Ensuring information is accessible only to authorized parties"}, {"q": "Give a definition of global network?", "a": "A network spanning a wide geographic area, connecting computers worldwide"}, {"q": "What is the purpose of the local network?", "a": "To connect computers within a limited area to share resources"}, {"q": "What means a definition of set of measures aimed at ensuring information security?", "a": "Information security"}, {"q": "Give a definition of cybersecurity?", "a": "The tools, policies and technologies used to protect the cyber environment and organization's assets"}, {"q": "Call a name of the definition that refers to ensuring that authorized parties are able to access the information when needed?", "a": "Availability"}, {"q": "Give a definition of virus software?", "a": "Executable code with the property of unauthorized dissemination and self-reproduction to change or destroy software"}, {"q": "What is the meaning of security method of forcing the personnel to follow the rules of information handling, transfer and use?", "a": "Coercion"}, {"q": "What is the meaning of the set of rules that limits access or place restrictions on certain type of information?", "a": "Access control policy"}, {"q": "Give a definition of cyber threat?", "a": "A potential event or action that can cause damage to anyone's interests"}, {"q": "What type of malicious code is presented as a program that claims to rid your computer of viruses, but instead injects viruses into your system?", "a": "Rogue security software (fake antivirus)"}, {"q": "Call a name of a complex data transformation performed using symmetric block-linking coding?", "a": "Encryption"}, {"q": "What does mean the usage of cryptographic security services?", "a": "Confidentiality, integrity, authentication and non-repudiation"}, {"q": "Give a definition of internet technology?", "a": "The ability of the Internet to transmit information and data through different servers and systems"}, {"q": "Call a name of the protocol which users must wait for a whole new page to load?", "a": "HTTP"}, {"q": "Give the designation of the prefix org?", "a": "Non-profit organizations"}, {"q": "What is the definition of a web address that uniquely identifies a document on the Internet?", "a": "URL"}, {"q": "What is the meaning of the definition of symbolic string associated with an IP address?", "a": "Domain name"}, {"q": "Give a definition of storage service provider?", "a": "A company providing computer storage space and management services over a network"}, {"q": "What is the meaning of the definition of access over the Internet to applications and services that would otherwise have to be located on one's own personal computer?", "a": "Cloud computing"}, {"q": "What can store more data, access it faster, and use less power than today's memory technology?", "a": "Next-generation memory/storage technology"}, {"q": "What is used to attack database sites?", "a": "SQL injection"}, {"q": "Call two categories that can be divided the attacks on a Web server?", "a": "Attacks on the web server software; attacks on the web application/back-end"}, {"q": "Give a definition of cloud computing?", "a": "A model enabling convenient, on-demand network access to a shared pool of configurable computing resources"}, {"q": "What is the meaning of set of tools and services designed to make coding and deploying those applications quick and efficient?", "a": "Platform as a Service (PaaS)"}, {"q": "What is the meaning of Infrastructure as a Service (IaaS)?", "a": "The hardware and software that powers it all - servers, storage, networks, operating systems"}, {"q": "Call a type of layer that is consists of all the processes and components to deliver the app to the user?", "a": "Presentation layer"}, {"q": "When was the first generation of mobile technology with analog transmission developed?", "a": "1982"}, {"q": "What is the multi-tenancy advantage in mobile cloud computing mean?", "a": "Multiple users share the same infrastructure while data remains isolated"}, {"q": "Call a type of mobile cloud computing application that is allows business models for commerce using mobile devices?", "a": "Mobile commerce (m-commerce)"}, {"q": "What is the meaning of the quality-of-service open issues in mobile cloud computing?", "a": "Challenges maintaining reliable bandwidth, low latency and consistent performance"}, {"q": "Which media element in a multimedia system can be still images (such as photographs) that have been digitized using scanners or generated on a computer?", "a": "Graphic element"}, {"q": "What type of graphics operates with objects in 3D space?", "a": "3D graphics"}, {"q": "Call a three types of 3D modeling?", "a": "Wireframe, surface, and solid"}, {"q": "What type of 3D modeling is the easiest type of to use?", "a": "Wireframe"}, {"q": "What type of 3D modeling is more complex than wireframe modeling?", "a": "Surface modeling"}, {"q": "Who in 1895 sent his first wireless radio transmission?", "a": "Guglielmo Marconi"}, {"q": "Give a definition of multimedia?", "a": "The combined use of text, graphics, audio, video and animation"}, {"q": "What does a most widely used and flexible of presenting information on screen and conveying ideas mean?", "a": "Text"}, {"q": "What type of multimedia considers the user who is viewing a document will not be able to influence its output (e.g. video)?", "a": "Linear multimedia"}, {"q": "What are the 2 types of multimedia?", "a": "Linear and interactive (non-linear)"}, {"q": "Give a definition of the internet of things?", "a": "A system of interrelated computing devices with unique identifiers that can transfer data over a network"}, {"q": "What type of distributed database stores a permanent and tamper-proof ledger of transaction data?", "a": "Blockchain"}, {"q": "What is the meaning of environment-friendly?", "a": "Green"}, {"q": "Give a definition of the meaning of programming computers to play games against human opponents?", "a": "Game playing (AI)"}, {"q": "What is the meaning of robotics?", "a": "Programming computers to see, hear and react to sensory stimuli, and perform physical tasks"}, {"q": "What is the meaning of green technology?", "a": "Technology designed to conserve natural resources and reduce environmental impact"}, {"q": "What is the meaning of smart home?", "a": "A home with internet-connected devices allowing automated/remote control"}, {"q": "What definition refers to a trend of integrating Internet-connected technologies into a TV set?", "a": "Smart TV"}, {"q": "What parameter is the use of eHealth and mHealth systems, smart and connected medical devices?", "a": "Smart healthcare"}, {"q": "What is the basic model for the sale of goods and services by one consumer to other consumers, i.e. interaction of consumers with other consumers on the Internet?", "a": "C2C (Consumer-to-Consumer)"}, {"q": "What allows customers to access accounts and perform various financial transactions through a simple website?", "a": "E-banking"}, {"q": "What is the first calling of E-learning?", "a": "Internet-Based training"}, {"q": "Give a definition of E-democracy?", "a": "The use of ICT to enhance democratic processes and citizen participation"}, {"q": "What was created for more effective, transparent and accessible work of government agencies?", "a": "E-government"}, {"q": "Call a type of sites do you visit to buy something?", "a": "E-commerce sites"}, {"q": "Give a definition of HTTP?", "a": "HyperText Transfer Protocol, used for transmitting web pages over the Internet"}, {"q": "What is a new form of organization of the activities of public authorities?", "a": "E-government"}, {"q": "What does a basic model involving the interaction of consumers with the administration mean?", "a": "C2A / C2G"}, {"q": "What does a system of interacting systems ensuring modern quality of life through eco-friendly urban tech mean?", "a": "Smart city"}, {"q": "Give a definition of cloud technology?", "a": "Technology enabling on-demand delivery of computing resources over the internet"}, {"q": "Call a name of a software that is often somewhat technical and targeted at users with a solid knowledge of computers?", "a": "Utility Software"}, {"q": "Call a name of program designed to run other programs on a computer?", "a": "Operating system"}, {"q": "What is supercomputer?", "a": "An extremely powerful computer used for large-scale complex computations"}, {"q": "What is a very large and expensive computer capable of simultaneously supporting hundreds or even thousands of users?", "a": "Mainframe computer"}, {"q": "Call a name of the basic layer of software, which deals with the signals that control the hardware components?", "a": "Operating system (kernel)"}, {"q": "What are the routines that many applications allow users to create with a set of built-in commands?", "a": "Macros"}, {"q": "Call a three parts of HCI?", "a": "Human, computer, interaction"}, {"q": "What will help the user enter direct instructions into the computer?", "a": "Command-line interface / keyboard"}, {"q": "What are objects in a relational database that describe some real world objects?", "a": "Entities"}, {"q": "What connection represent between objects?", "a": "Relationship"}, {"q": "Call a name of a part of Temporal mining enabling to predict future values for the current set of values which are time dependent?", "a": "Time-series prediction"}, {"q": "Call a name of the technique which enables to summarize a large chunk of data contained in a Web page or a document?", "a": "Text summarization"}, {"q": "What type of network united administrative units within a state or several neighboring states?", "a": "Metropolitan Area Network (MAN)"}, {"q": "Give a definition of network node?", "a": "A connection point in a network that can send, receive, create or store data"}, {"q": "What does a software of Information Systems Security means?", "a": "Security software (firewalls, antivirus, encryption tools)"}, {"q": "What is an action or a sequence of actions, using the vulnerability of an information system and leading to a security policy breach?", "a": "An attack (exploit)"}, {"q": "What is an instrument of making the appearance of the page? The current possibility is carried out at the expense of HTML and CSS?", "a": "CSS"}, {"q": "What is a collective form of communication on the website?", "a": "Forum"}, {"q": "Call a name of type of cloud that is mean an access to resources is performed by any user with a subscription, from any location, with the Internet access?", "a": "Public cloud"}, {"q": "Call a name of standard differs from its predecessors by the best transmission quality, signal protection including additional services and data transmission at a low speed?", "a": "2G (GSM)"}, {"q": "Call a name of the most common type of files, drawings, photographs? It features good quality but the larger image size?", "a": "BMP (Bitmap)"}, {"q": "What type of graphics is a sphere of computer graphics designed to visualize various indicators of the institution's activities?", "a": "Business graphics"}, {"q": "Give a definition of an example of the SMART concept implementation?", "a": "Smart City"}, {"q": "Which parameter enables intelligent mobility through the use of innovative and integrated technologies, such as low-emission vehicles and multimodal transport systems?", "a": "Smart mobility"}, {"q": "Call a name of the basic model that is focused on the business partner?", "a": "B2B (Business-to-Business)"}, {"q": "What is one of the most prosperous electronic ventures that allows customers to access accounts and perform various financial transactions using a simple website?", "a": "E-banking"}, {"q": "Give a definition of Information Retrieval System (IRS)?", "a": "A system for searching, retrieving and managing information from large collections based on user queries"}, {"q": "What is a set of models and algorithms for implementing individual steps of the process: building a search query image, selecting documents, deploying and reformulating a query, localizing and evaluating issuance?", "a": "Information retrieval model/algorithm"}]
+;
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+let sessionQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let wrongList = [];
+let answered = false;
+let selectedCount = 167;
+
+const startScreen = document.getElementById('startScreen');
+const quizScreen = document.getElementById('quizScreen');
+const resultScreen = document.getElementById('resultScreen');
+const scorePill = document.getElementById('scorePill');
+const progressFill = document.getElementById('progressFill');
+const qNum = document.getElementById('qNum');
+const qText = document.getElementById('qText');
+const optionsBox = document.getElementById('optionsBox');
+const feedback = document.getElementById('feedback');
+const nextBtn = document.getElementById('nextBtn');
+
+document.querySelectorAll('.mode-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedCount = parseInt(btn.dataset.count,10);
+  });
+});
+
+document.getElementById('startBtn').addEventListener('click', ()=>{
+  startSession(selectedCount, shuffle(ALL_QA));
+});
+
+function startSession(count, pool){
+  const n = Math.min(count, pool.length);
+  sessionQuestions = pool.slice(0, n);
+  currentIndex = 0;
+  score = 0;
+  wrongList = [];
+  startScreen.classList.add('hidden');
+  resultScreen.classList.add('hidden');
+  quizScreen.classList.remove('hidden');
+  updateScorePill();
+  renderQuestion();
+}
+
+function updateScorePill(){
+  scorePill.textContent = score + ' / ' + sessionQuestions.length;
+}
+
+function buildOptions(correctAnswer){
+  const distractorPool = ALL_QA
+    .map(x=>x.a)
+    .filter(a=> a !== correctAnswer);
+  const shuffledDistractors = shuffle(distractorPool).slice(0,3);
+  const options = shuffle([correctAnswer, ...shuffledDistractors]);
+  return options;
+}
+
+function renderQuestion(){
+  answered = false;
+  nextBtn.classList.add('hidden');
+  feedback.classList.remove('show','ok','bad');
+  feedback.textContent = '';
+
+  const item = sessionQuestions[currentIndex];
+  qNum.textContent = 'СҰРАҚ ' + (currentIndex+1) + ' / ' + sessionQuestions.length;
+  qText.textContent = item.q;
+
+  const pct = (currentIndex / sessionQuestions.length) * 100;
+  progressFill.style.width = pct + '%';
+
+  const options = buildOptions(item.a);
+  optionsBox.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  options.forEach((opt, i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = '<span class="opt-letter">'+letters[i]+'</span><span>'+opt+'</span>';
+    btn.addEventListener('click', ()=> handleAnswer(btn, opt, item.a));
+    optionsBox.appendChild(btn);
+  });
+}
+
+function handleAnswer(btn, chosen, correct){
+  if(answered) return;
+  answered = true;
+  const allOpts = optionsBox.querySelectorAll('.opt');
+  allOpts.forEach(o=>{
+    o.disabled = true;
+    if(o.textContent.trim() === correct.trim()){
+      o.classList.add('correct');
+    } else if (o === btn) {
+      o.classList.add('wrong');
+    } else {
+      o.classList.add('dim');
+    }
+  });
+
+  if(chosen === correct){
+    score++;
+    feedback.textContent = '✓ Дұрыс!';
+    feedback.classList.add('show','ok');
+  } else {
+    feedback.textContent = '✗ Қате. Дұрысы: ' + correct;
+    feedback.classList.add('show','bad');
+    wrongList.push(sessionQuestions[currentIndex]);
+  }
+  updateScorePill();
+  nextBtn.classList.remove('hidden');
+}
+
+nextBtn.addEventListener('click', ()=>{
+  currentIndex++;
+  if(currentIndex >= sessionQuestions.length){
+    showResults();
+  } else {
+    renderQuestion();
+  }
+});
+
+function showResults(){
+  quizScreen.classList.add('hidden');
+  resultScreen.classList.remove('hidden');
+  progressFill.style.width = '100%';
+
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('finalOf').textContent = '/' + sessionQuestions.length;
+
+  const pct = Math.round((score/sessionQuestions.length)*100);
+  let msg;
+  if(pct === 100) msg = 'Мінсіз! Барлығы дұрыс 🎉';
+  else if(pct >= 80) msg = 'Жақсы нәтиже! Сәл ғана қалды.';
+  else if(pct >= 50) msg = 'Жаман емес, бірақ қатесін қайталап шық.';
+  else msg = 'Қайтадан жаттап, тағы байқап көр.';
+  document.getElementById('resultMsg').textContent = pct + '% дұрыс — ' + msg;
+
+  const reviewBox = document.getElementById('reviewBox');
+  const reviewList = document.getElementById('reviewList');
+  const retryWrongBtn = document.getElementById('retryWrongBtn');
+
+  if(wrongList.length > 0){
+    reviewBox.classList.remove('hidden');
+    retryWrongBtn.classList.remove('hidden');
+    reviewList.innerHTML = '';
+    wrongList.forEach(item=>{
+      const div = document.createElement('div');
+      div.className = 'review-item';
+      div.innerHTML = '<div class="rq">'+item.q+'</div><div class="ra">Дұрыс жауап: <span>'+item.a+'</span></div>';
+      reviewList.appendChild(div);
+    });
+  } else {
+    reviewBox.classList.add('hidden');
+    retryWrongBtn.classList.add('hidden');
+  }
+}
+
+document.getElementById('retryAllBtn').addEventListener('click', ()=>{
+  resultScreen.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+  progressFill.style.width = '0%';
+  scorePill.textContent = '0 / 0';
+});
+
+document.getElementById('retryWrongBtn').addEventListener('click', ()=>{
+  const pool = shuffle(wrongList);
+  startSession(pool.length, pool);
+});
+</script>
+</body>
+</html>
